@@ -20,7 +20,7 @@ services:
       MYSQL_USER: cabinet
       MYSQL_PASSWORD: local-demo
     healthcheck:
-      test: ["CMD", "mysql", "-ucabinet", "-plocal-demo", "-e", "SELECT 1"]
+      test: ["CMD", "mysql", "-h127.0.0.1", "-ucabinet", "-plocal-demo", "-e", "SELECT 1"]
       interval: 3s
       timeout: 3s
       retries: 40
