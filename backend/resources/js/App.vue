@@ -1,11 +1,23 @@
 <script setup>
 import { onMounted, ref } from 'vue';
+
 import OrderItems from './components/OrderItems.vue';
-import { formatMoney } from './utils/formatMoney';
+import OrderStatus from './components/OrderStatus.vue';
+import OrderInvoice from './components/OrderInvoice.vue';
+import OrderPayer from './components/OrderPayer.vue';
+import DemoSwitcher from './components/DemoSwitcher.vue';
+
+import { useOrderDemo } from './composables/useOrderDemo';
 
 const order = ref(null);
 const loading = ref(true);
 const error = ref('');
+
+const {
+    currentStatus,
+    displayedOrder,
+    changeStatus,
+} = useOrderDemo(order);
 
 async function loadOrder() {
     loading.value = true;
@@ -24,7 +36,7 @@ async function loadOrder() {
 
         order.value = await response.json();
     } catch {
-        error.value = 'Не удалось загрузить заявку. Попробуйте ещё раз.';
+        error.value = 'Не удалось загрузить заявку.';
     } finally {
         loading.value = false;
     }
@@ -34,131 +46,222 @@ onMounted(loadOrder);
 </script>
 
 <template>
-    <main class="cabinet">
-        <p v-if="loading" role="status">
-            Загружаем заявку…
-        </p>
+    <div class="cabinet">
+        <header class="cabinet-header">
+            <div class="container cabinet-header__content">
+                <div class="cabinet-header__brand">
+                    СнабПро
+                </div>
 
-        <div v-else-if="error" role="alert">
-            <p>{{ error }}</p>
+                <span class="cabinet-header__section">
+                    Кабинет покупателя
+                </span>
 
-            <button type="button" @click="loadOrder">
-                Повторить
-            </button>
-        </div>
+                <div
+                    v-if="order"
+                    class="cabinet-header__user"
+                >
+                    {{ order.payer.name }}
+                </div>
+            </div>
+        </header>
 
-        <template v-else-if="order">
-            <h1 class="cabinet__title">
-                Заявка №{{ order.number }}
-            </h1>
+        <main class="container cabinet-main">
+            <div
+                v-if="loading"
+                class="state-message"
+                role="status"
+            >
+                Загружаем заявку…
+            </div>
 
-            <section class="invoice">
-                <h2>Счёт</h2>
+            <div
+                v-else-if="error"
+                class="state-message"
+                role="alert"
+            >
+                <p>{{ error }}</p>
 
-                <template v-if="order.invoice">
-                    <p>Счёт №{{ order.invoice.number }}</p>
+                <button
+                    class="retry-button"
+                    type="button"
+                    @click="loadOrder"
+                >
+                    Повторить загрузку
+                </button>
+            </div>
 
-                    <p class="invoice__amount">
-                        {{
-                            formatMoney(
-                                order.invoice.totalKopecks,
-                                order.invoice.currency
-                            )
-                        }}
-                    </p>
+            <template v-else-if="displayedOrder">
+                <div class="page-heading">
+                    <h1>
+                        Заявка №{{ displayedOrder.number }}
+                    </h1>
 
-                    <a
-                        v-if="order.invoice.downloadUrl"
-                        :href="order.invoice.downloadUrl"
-                        class="invoice__download"
-                    >
-                        Скачать счёт (PDF)
-                    </a>
+                    <DemoSwitcher
+                        :current-status="currentStatus"
+                        @change-status="changeStatus"
+                    />
+                </div>
 
-                    <p v-else>
-                        Файл счёта пока недоступен.
-                    </p>
+                <div class="order-overview">
+                    <OrderStatus
+                        :status="displayedOrder.processingStatus"
+                        :processed-count="displayedOrder.processedCount"
+                        :total-count="displayedOrder.totalCount"
+                    />
 
-                    <p class="invoice__notice">
-                        Учебный счёт. Оплата не требуется.
-                    </p>
-                </template>
+                    <OrderInvoice
+                        :invoice="displayedOrder.invoice"
+                        :status="displayedOrder.processingStatus"
+                        :processed-count="displayedOrder.processedCount"
+                    />
+                </div>
+                <!-- 
+                    При изменении статуса Vue пересоздаст экземпляр OrderItems.
+                    Например, покупатель выбрал фильтр «В подборе», а затем переключился на завершённую заявку. У завершённой заявки такого фильтра уже нет. Пересоздание компонента автоматически сбросит фильтр на «Все».
+                -->
+                <OrderItems
+                    :key="displayedOrder.processingStatus"
+                    :items="displayedOrder.items"
+                    :currency="displayedOrder.currency"
+                    :total-kopecks="displayedOrder.totalKopecks"
+                    :status="displayedOrder.processingStatus"
+                />
 
-                <p v-else>
-                    Счёт ещё не выставлен.
-                </p>
-            </section>
-
-            <OrderItems
-                :items="order.items"
-                :currency="order.currency"
-                :total-kopecks="order.totalKopecks"
-            />
-        </template>
-    </main>
+                <OrderPayer
+                    :payer="displayedOrder.payer"
+                />
+            </template>
+        </main>
+    </div>
 </template>
 
 <style scoped>
 .cabinet {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 32px 24px;
-    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background: #f4f6f9;
     color: #1e293b;
+    font-family: Arial, sans-serif;
 }
 
-.cabinet__title {
-    margin: 0 0 24px;
-    font-size: 30px;
-    font-weight: 700;
+.container {
+    width: calc(100% - 48px);
+    max-width: 1240px;
+    margin-inline: auto;
 }
 
-.invoice {
-    padding: 24px;
-    background: #ffffff;
-    border: 1px solid #e3e8ef;
-    border-radius: 14px;
-}
-
-.invoice h2 {
-    margin: 0 0 12px;
-    font-size: 20px;
-    font-weight: 600;
-}
-
-.invoice__amount {
-    margin: 16px 0;
-    font-size: 28px;
-    font-weight: 700;
-}
-
-.invoice__download {
-    display: inline-block;
-    padding: 12px 24px;
-    background: #08775e;
+.cabinet-header {
+    background: #152238;
     color: #ffffff;
-    text-decoration: none;
-    border-radius: 8px;
+}
+
+.cabinet-header__content {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    min-height: 70px;
+}
+
+.cabinet-header__brand {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.7px;
+}
+
+.cabinet-header__section {
+    font-size: 14px;
+    color: #d7e1ef;
+}
+
+.cabinet-header__user {
+    margin-left: auto;
+    font-size: 14px;
     font-weight: 500;
 }
 
-.invoice__download:hover {
-    background: #065f4a;
+.cabinet-main {
+    padding: 32px 0 48px;
 }
 
-.invoice__notice {
-    margin-top: 12px;
-    font-size: 13px;
-    color: #64748b;
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
 }
 
-@media (max-width: 600px) {
-    .cabinet {
-        padding: 20px 12px;
+.page-heading h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+}
+
+.order-overview {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.state-message {
+    padding: 40px;
+    background: #ffffff;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.retry-button {
+    margin-top: 16px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #08775e;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+@media (max-width: 950px) {
+    .order-overview {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .container {
+        width: calc(100% - 32px);
     }
 
-    .cabinet__title {
-        font-size: 24px;
+    .cabinet-header__content {
+        min-height: 60px;
+        gap: 16px;
+    }
+
+    .cabinet-header__brand {
+        font-size: 21px;
+    }
+
+    .cabinet-header__section {
+        display: none;
+    }
+
+    .cabinet-header__user {
+        font-size: 12px;
+        text-align: right;
+    }
+
+    .cabinet-main {
+        padding: 22px 0;
+    }
+
+    .page-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .page-heading h1 {
+        font-size: 25px;
     }
 }
 </style>

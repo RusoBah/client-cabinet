@@ -13,6 +13,10 @@ const props = defineProps({
     },
     totalKopecks: {
         type: Number,
+        default: null,
+    },
+    status: {
+        type: String,
         required: true,
     },
 });
@@ -31,23 +35,46 @@ const pendingCount = computed(() => {
     ).length;
 });
 
-const filters = computed(() => [
-    {
-        value: 'all',
-        label: 'Все',
-        count: props.items.length,
-    },
-    {
-        value: 'matched',
-        label: 'Подобраны',
-        count: matchedCount.value,
-    },
-    {
-        value: 'pending',
-        label: 'В подборе',
-        count: pendingCount.value,
-    },
-]);
+const unavailableCount = computed(() => {
+    return props.items.filter(
+        item => item.status === 'unavailable'
+    ).length;
+});
+
+const filters = computed(() => {
+    const result = [
+        {
+            value: 'all',
+            label: 'Все',
+            count: props.items.length,
+        },
+        {
+            value: 'matched',
+            label: 'Подобраны',
+            count: matchedCount.value,
+        },
+    ];
+
+    if (pendingCount.value > 0) {
+        result.push({
+            value: 'pending',
+            label: props.status === 'received'
+                ? 'Приняты'
+                : 'В подборе',
+            count: pendingCount.value,
+        });
+    }
+
+    if (unavailableCount.value > 0) {
+        result.push({
+            value: 'unavailable',
+            label: 'Нет предложения',
+            count: unavailableCount.value,
+        });
+    }
+
+    return result;
+});
 
 const filteredItems = computed(() => {
     if (activeFilter.value === 'all') {
@@ -128,10 +155,21 @@ const filteredItems = computed(() => {
                             </div>
 
                             <span
+                                v-else-if="item.status === 'unavailable'"
+                                class="status-unavailable"
+                            >
+                                Нет предложения
+                            </span>
+
+                            <span
                                 v-else
                                 class="status-pending"
                             >
-                                Ожидает подбора
+                                {{
+                                    status === 'received'
+                                        ? 'Принято'
+                                        : 'Ожидает подбора'
+                                }}
                             </span>
                         </td>
 
@@ -168,21 +206,40 @@ const filteredItems = computed(() => {
         <div class="order-items__footer">
             <div>
                 <p class="order-items__summary">
-                    Подобрано {{ matchedCount }} из {{ items.length }} позиций
+                    Подобрано {{ matchedCount }}
+                    из {{ items.length }} позиций
                 </p>
 
                 <p
-                    v-if="pendingCount > 0"
+                    v-if="totalKopecks === null"
+                    class="order-items__notice"
+                >
+                    Стоимость появится после подбора товаров.
+                </p>
+
+                <p
+                    v-else-if="pendingCount > 0"
                     class="order-items__notice"
                 >
                     В итог включены только оценённые позиции.
                     После завершения подбора сумма может измениться.
                 </p>
+
+                <p
+                    v-else-if="unavailableCount > 0"
+                    class="order-items__notice"
+                >
+                    Позиции без предложения исключены из итоговой суммы.
+                </p>
             </div>
 
             <div class="order-items__total">
                 <span>
-                    {{ pendingCount > 0 ? 'Предварительный итог' : 'Итого' }}
+                    {{
+                        status === 'completed'
+                            ? 'Итого'
+                            : 'Предварительный итог'
+                    }}
                 </span>
 
                 <strong>
@@ -194,6 +251,16 @@ const filteredItems = computed(() => {
 </template>
 
 <style scoped>
+.status-unavailable {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
 .order-items {
     background: #ffffff;
     border: 1px solid #e3e8ef;
