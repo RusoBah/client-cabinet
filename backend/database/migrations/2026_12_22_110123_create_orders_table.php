@@ -23,9 +23,9 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->string('numbers', 32)->unique();
+            $table->string('number', 32)->unique();
             $table->string('processing_status', 32)->default('received');
-            $table->char('currnecy', 3)->default('RUB');
+            $table->char('currency', 3)->default('RUB');
 
             $table->string('payer_name');
             $table->string('payer_inn', 12);

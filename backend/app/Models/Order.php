@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     protected $fillable = [
-        'numbers',
+        'number',
         'processing_status',
-        'currnecy',
+        'currency',
         'payer_name',
         'payer_inn',
         'payer_kpp',
