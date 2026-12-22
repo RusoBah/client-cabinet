@@ -49,6 +49,10 @@ class OrderController extends Controller
                 'totalKopecks' => $invoice->total_kopecks,
                 'currency' => $invoice->currency,
                 'paymentStatus' => $invoice->payment_status,
+                'downloadUrl' => route('orders.invoices.download', [
+                    'order' => $order->number,
+                    'invoiceNumber' => $invoice->number,
+                ], absolute: false),
             ],
         ]);
     }
