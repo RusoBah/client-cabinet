@@ -531,3 +531,20 @@ dialog::backdrop {
     flex-wrap: wrap;
   }
 }
+@media (max-width: 850px) {
+  td:nth-child(2)::before,
+  td:nth-child(3)::before {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 3px;
+  }
+  td:nth-child(2)::before {
+    content: "Ваша заявка";
+  }
+  td:nth-child(3)::before {
+    content: "Предложение поставщика";
+  }
+  td > svg {
+    top: 30px;
+  }
+}
