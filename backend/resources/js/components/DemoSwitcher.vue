@@ -13,7 +13,22 @@ const emit = defineEmits(['change-status']);
 
 <template>
     <div class="demo-switcher">
-        <label for="demo-status">
+        <label for="demo-status"
+            ><svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path
+                    d="M3 7h5m4 0h9M3 17h10m4 0h4 M8 5h4v4H8z M13 15h4v4h-4z"
+                />
+            </svg>
             Демо
         </label>
 
@@ -38,42 +53,26 @@ const emit = defineEmits(['change-status']);
     display: flex;
     align-items: center;
     gap: 12px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 10px 14px;
-}
-
-.demo-switcher label {
-    color: #64748b;
-    font-size: 13px;
-    font-weight: 500;
-}
-
-.demo-switcher select {
-    border: none;
-    border-left: 1px solid #e2e8f0;
     background: white;
-    padding: 4px 12px;
-    color: #1e293b;
-    font-size: 14px;
-    cursor: pointer;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 0 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+select {
+    flex: 1;
     min-width: 0;
-}
-
-.demo-switcher select:focus-visible {
-    outline: 2px solid #08775e;
-    outline-offset: 3px;
-}
-
-@media (max-width: 600px) {
-    .demo-switcher {
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .demo-switcher select {
-        flex: 1;
-    }
+    color: var(--ink);
+    background: white;
+    cursor: pointer;
+    font-weight: 550;
+    padding: 11px 6px;
+    border-left: 1px solid var(--line);
 }
 </style>

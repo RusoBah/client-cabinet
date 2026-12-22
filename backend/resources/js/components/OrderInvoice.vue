@@ -19,22 +19,36 @@ const props = defineProps({
 });
 
 const paymentLabel = computed(() => {
-    return PAYMENT_STATUSES[props.invoice?.paymentStatus]
-        ?? 'Уточняется';
+    return PAYMENT_STATUSES[props.invoice?.paymentStatus] ?? 'Уточняется';
 });
 </script>
 
 <template>
     <section class="invoice">
         <div class="invoice__header">
-            <h2>Счёт</h2>
+            <h2>
+                <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path
+                        d="M5 2h10l4 4v16H5z M9 11h6 M9 15h6 M14 2v5h5"
+                    /></svg
+                >Счёт
+            </h2>
 
             <span
                 v-if="invoice"
                 class="payment-badge"
                 :class="{
-                    'payment-badge--paid':
-                        invoice.paymentStatus === 'paid'
+                    'payment-badge--paid': invoice.paymentStatus === 'paid',
                 }"
             >
                 {{ paymentLabel }}
@@ -42,31 +56,21 @@ const paymentLabel = computed(() => {
         </div>
 
         <template v-if="invoice">
-            <p class="invoice__number">
-                №{{ invoice.number }}
-            </p>
+            <p class="invoice__number">№{{ invoice.number }}</p>
 
             <p class="invoice__amount">
-                {{
-                    formatMoney(
-                        invoice.totalKopecks,
-                        invoice.currency
-                    )
-                }}
+                {{ formatMoney(invoice.totalKopecks, invoice.currency) }}
             </p>
 
             <p
                 v-if="status === 'partially_matched'"
                 class="invoice__description"
             >
-                Сумма за {{ processedCount }} позиций.
-                После завершения подбора итог может измениться.
+                Сумма за {{ processedCount }} позиций. После завершения подбора
+                итог может измениться.
             </p>
 
-            <p
-                v-else
-                class="invoice__description"
-            >
+            <p v-else class="invoice__description">
                 Итоговая сумма по подобранным товарам.
             </p>
 
@@ -75,28 +79,34 @@ const paymentLabel = computed(() => {
                 :href="invoice.downloadUrl"
                 class="invoice__download"
             >
+                <svg
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M12 3v12 M6 9l6 6 6-6 M4 15v5h16v-5" />
+                </svg>
                 Скачать счёт
 
-                <span class="invoice__format">
-                    PDF
-                </span>
+                <span class="invoice__format"> PDF </span>
             </a>
 
-            <p v-else>
-                Файл счёта временно недоступен.
-            </p>
+            <p v-else>Файл счёта временно недоступен.</p>
 
-            <p class="invoice__notice">
-                Учебный счёт · Не для оплаты
-            </p>
+            <p class="invoice__notice">Учебный счёт · Не для оплаты</p>
         </template>
 
         <div v-else class="invoice__empty">
             <h3>Счёт формируется</h3>
 
             <p>
-                Счёт станет доступен после подбора товаров
-                и согласования цен.
+                Счёт станет доступен после подбора товаров и согласования цен.
             </p>
         </div>
     </section>
@@ -106,113 +116,60 @@ const paymentLabel = computed(() => {
 .invoice {
     display: flex;
     flex-direction: column;
-    padding: 26px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    min-width: 0;
 }
-
-.invoice__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+.invoice__number,
+.invoice__notice,
+.invoice__description,
+.invoice__empty p {
+    color: var(--muted);
 }
-
-.invoice__header h2 {
-    margin: 0;
-    font-size: 19px;
-    font-weight: 600;
-}
-
-.payment-badge {
-    background: #fff3dc;
-    color: #925b00;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.payment-badge--paid {
-    background: #e2f7ed;
-    color: #08775e;
-}
-
 .invoice__number {
-    margin: 16px 0 0;
-    color: #64748b;
+    margin-top: 16px;
     font-size: 13px;
 }
-
 .invoice__amount {
-    margin: 8px 0;
-    font-size: 34px;
-    font-weight: 700;
+    margin: 4px 0;
+    font-size: clamp(29px, 3vw, 36px);
+    font-weight: 720;
     letter-spacing: -1px;
-    color: #17243b;
+    font-variant-numeric: tabular-nums;
 }
-
 .invoice__description {
-    margin: 0 0 22px;
-    color: #64748b;
-    font-size: 14px;
-    line-height: 1.6;
+    margin-bottom: 20px;
 }
-
 .invoice__download {
     display: flex;
-    justify-content: center;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+    gap: 10px;
     margin-top: auto;
-    padding: 15px;
-    background: #08775e;
-    color: #ffffff;
-    border-radius: 10px;
+    padding: 14px 8px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: white;
+    font-weight: 650;
     text-decoration: none;
-    font-size: 15px;
-    font-weight: 600;
-    transition: background-color 0.2s;
 }
-
 .invoice__download:hover {
-    background: #065f4a;
+    background: #075a48;
 }
-
 .invoice__format {
-    background: rgb(255 255 255 / 18%);
-    padding: 3px 6px;
-    border-radius: 4px;
+    background: #ffffff25;
     font-size: 11px;
+    border-radius: 4px;
+    padding: 1px 5px;
 }
-
 .invoice__notice {
-    margin: 12px 0 0;
-    color: #64748b;
-    font-size: 12px;
+    margin-top: 10px;
     text-align: center;
+    font-size: 12px;
 }
-
 .invoice__empty {
     margin: auto 0;
-    padding: 32px 0;
+    padding: 24px 0;
 }
-
 .invoice__empty h3 {
+    font-weight: 650;
     margin-bottom: 8px;
-    font-size: 17px;
-}
-
-.invoice__empty p {
-    color: #64748b;
-    line-height: 1.6;
-}
-
-@media (max-width: 600px) {
-    .invoice {
-        padding: 18px;
-    }
 }
 </style>

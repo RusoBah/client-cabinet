@@ -13,11 +13,7 @@ const order = ref(null);
 const loading = ref(true);
 const error = ref('');
 
-const {
-    currentStatus,
-    displayedOrder,
-    changeStatus,
-} = useOrderDemo(order);
+const { currentStatus, displayedOrder, changeStatus } = useOrderDemo(order);
 
 async function loadOrder() {
     loading.value = true;
@@ -50,6 +46,21 @@ onMounted(loadOrder);
         <header class="cabinet-header">
             <div class="container cabinet-header__content">
                 <div class="cabinet-header__brand">
+                    <svg
+                        aria-hidden="true"
+                        width="29"
+                        height="29"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path
+                            d="M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5"
+                        />
+                    </svg>
                     СнабПро
                 </div>
 
@@ -57,45 +68,43 @@ onMounted(loadOrder);
                     Кабинет покупателя
                 </span>
 
-                <div
-                    v-if="order"
-                    class="cabinet-header__user"
+                <a v-if="order" href="#payer" class="cabinet-header__user"
+                    ><svg
+                        aria-hidden="true"
+                        width="17"
+                        height="17"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path
+                            d="M4 22V3h11v19 M15 10h5v12 M8 7h3 M8 11h3 M8 15h3 M2 22h20"
+                        />
+                    </svg>
+                    {{ order.payer.name }}</a
                 >
-                    {{ order.payer.name }}
-                </div>
             </div>
         </header>
 
         <main class="container cabinet-main">
-            <div
-                v-if="loading"
-                class="state-message"
-                role="status"
-            >
+            <div v-if="loading" class="state-message" role="status">
                 Загружаем заявку…
             </div>
 
-            <div
-                v-else-if="error"
-                class="state-message"
-                role="alert"
-            >
+            <div v-else-if="error" class="state-message" role="alert">
                 <p>{{ error }}</p>
 
-                <button
-                    class="retry-button"
-                    type="button"
-                    @click="loadOrder"
-                >
+                <button class="retry-button" type="button" @click="loadOrder">
                     Повторить загрузку
                 </button>
             </div>
 
             <template v-else-if="displayedOrder">
                 <div class="page-heading">
-                    <h1>
-                        Заявка №{{ displayedOrder.number }}
-                    </h1>
+                    <h1>Заявка №{{ displayedOrder.number }}</h1>
 
                     <DemoSwitcher
                         :current-status="currentStatus"
@@ -116,10 +125,7 @@ onMounted(loadOrder);
                         :processed-count="displayedOrder.processedCount"
                     />
                 </div>
-                <!-- 
-                    При изменении статуса Vue пересоздаст экземпляр OrderItems.
-                    Например, покупатель выбрал фильтр «В подборе», а затем переключился на завершённую заявку. У завершённой заявки такого фильтра уже нет. Пересоздание компонента автоматически сбросит фильтр на «Все».
-                -->
+
                 <OrderItems
                     :key="displayedOrder.processingStatus"
                     :items="displayedOrder.items"
@@ -128,9 +134,7 @@ onMounted(loadOrder);
                     :status="displayedOrder.processingStatus"
                 />
 
-                <OrderPayer
-                    :payer="displayedOrder.payer"
-                />
+                <OrderPayer :payer="displayedOrder.payer" />
             </template>
         </main>
     </div>
@@ -139,129 +143,122 @@ onMounted(loadOrder);
 <style scoped>
 .cabinet {
     min-height: 100vh;
-    background: #f4f6f9;
-    color: #1e293b;
-    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    color: var(--ink);
+    font:
+        14px/1.55 Inter,
+        'Segoe UI',
+        sans-serif;
 }
-
 .container {
-    width: calc(100% - 48px);
+    width: min(1240px, 94%);
     max-width: 1240px;
-    margin-inline: auto;
+    margin: auto;
 }
-
 .cabinet-header {
-    background: #152238;
-    color: #ffffff;
+    background: #19243a;
+    color: white;
 }
-
-.cabinet-header__content {
-    display: flex;
-    align-items: center;
-    gap: 36px;
-    min-height: 70px;
-}
-
-.cabinet-header__brand {
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.7px;
-}
-
-.cabinet-header__section {
-    font-size: 14px;
-    color: #d7e1ef;
-}
-
-.cabinet-header__user {
-    margin-left: auto;
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.cabinet-main {
-    padding: 32px 0 48px;
-}
-
+.cabinet-header__content,
+.cabinet-header__brand,
+.cabinet-header__user,
 .page-heading {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 20px;
-    margin-bottom: 24px;
+    gap: 12px;
 }
-
-.page-heading h1 {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 700;
+.cabinet-header__content {
+    min-height: 68px;
+    gap: 28px;
+}
+.cabinet-header__brand {
+    font-size: 22px;
+    font-weight: 720;
+    letter-spacing: -0.7px;
+}
+.cabinet-header__brand svg {
+    color: #7fe4cb;
+}
+.cabinet-header__section {
+    color: #c9d4e6;
+    border-left: 1px solid #536078;
+    padding-left: 28px;
+}
+.cabinet-header__user {
+    margin-left: auto;
+    font-weight: 550;
+    font-size: 13px;
+    color: white;
+    text-decoration: none;
+}
+.cabinet-header__user:hover {
+    text-decoration: underline;
+}
+.cabinet-main {
+    padding: 30px 0 52px;
+}
+.page-heading {
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+h1 {
+    font-size: clamp(24px, 3vw, 31px);
     letter-spacing: -0.8px;
+    font-weight: 700;
 }
-
 .order-overview {
     display: grid;
-    grid-template-columns: 2fr 1fr;
+    grid-template-columns: minmax(0, 1.95fr) minmax(335px, 1fr);
     gap: 20px;
 }
-
 .state-message {
-    padding: 40px;
-    background: #ffffff;
-    border-radius: 16px;
+    padding: 50px;
     text-align: center;
 }
-
 .retry-button {
-    margin-top: 16px;
     padding: 12px 20px;
-    border: none;
+    background: var(--accent);
+    color: white;
     border-radius: 8px;
-    background: #08775e;
-    color: #ffffff;
     cursor: pointer;
+    margin-top: 12px;
 }
-
-@media (max-width: 950px) {
+@media (max-width: 980px) {
     .order-overview {
         grid-template-columns: 1fr;
+        gap: 14px;
     }
-}
-
-@media (max-width: 700px) {
-    .container {
-        width: calc(100% - 32px);
-    }
-
-    .cabinet-header__content {
-        min-height: 60px;
-        gap: 16px;
-    }
-
-    .cabinet-header__brand {
-        font-size: 21px;
-    }
-
     .cabinet-header__section {
         display: none;
     }
-
+}
+@media (max-width: 640px) {
+    .container {
+        width: calc(100% - 28px);
+    }
+    .cabinet-header__content {
+        gap: 10px;
+        min-height: 58px;
+    }
+    .cabinet-header__brand {
+        font-size: 19px;
+        gap: 6px;
+    }
     .cabinet-header__user {
         font-size: 12px;
         text-align: right;
+        line-height: 1.3;
     }
-
-    .cabinet-main {
-        padding: 22px 0;
+    .cabinet-header__user svg {
+        display: none;
     }
-
     .page-heading {
+        align-items: stretch;
         flex-direction: column;
-        align-items: flex-start;
-        gap: 16px;
+        margin-bottom: 16px;
     }
-
-    .page-heading h1 {
-        font-size: 25px;
+    .cabinet-main {
+        padding: 20px 0;
     }
 }
 </style>

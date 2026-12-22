@@ -1,0 +1,90 @@
+.cabinet {
+    --ink: #19273e;
+    --muted: #54657b;
+    --line: #e0e6ee;
+    --accent: #08765e;
+    --pad: 24px;
+}
+.cabinet :is(.order-status, .invoice, .payer, .order-items, .state-message) {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 2px 6px #17294b06;
+    min-width: 0;
+}
+.cabinet :is(.order-status, .invoice, .payer) {
+    padding: var(--pad);
+}
+.cabinet
+    :is(
+        .order-status__header,
+        .invoice__header,
+        .order-items__header,
+        .order-items__footer
+    ) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+.cabinet h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: -0.3px;
+}
+.cabinet h2 svg {
+    color: var(--accent);
+    flex: none;
+}
+.cabinet
+    :is(.status-badge, .payment-badge, .status-pending, .status-unavailable) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 600;
+    background: #fff2d6;
+    color: #885000;
+}
+.cabinet :is(.status-badge, .payment-badge--paid) {
+    background: #dff7ee;
+    color: #06614c;
+}
+.cabinet .status-unavailable {
+    background: #edf1f6;
+    color: #475569;
+}
+.cabinet :is(.status-badge, .payment-badge)::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+    border-radius: 50%;
+}
+.cabinet :focus-visible {
+    outline: 3px solid #377bcc;
+    outline-offset: 3px;
+}
+@media (max-width: 640px) {
+    .cabinet {
+        --pad: 16px;
+    }
+    .cabinet h2 {
+        font-size: 16px;
+    }
+    .cabinet :is(.order-status__header, .invoice__header) {
+        flex-wrap: wrap;
+    }
+}
+@media (max-width: 720px) {
+    .cabinet :is(.order-items__header, .order-items__footer) {
+        align-items: stretch;
+    }
+}

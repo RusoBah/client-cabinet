@@ -8,8 +8,24 @@ defineProps({
 </script>
 
 <template>
-    <section class="payer">
-        <h2>Реквизиты покупателя</h2>
+    <section id="payer" class="payer" tabindex="-1">
+        <h2>
+            <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path
+                    d="M4 22V3h11v19 M15 10h5v12 M8 7h3 M8 11h3 M8 15h3 M2 22h20"
+                /></svg
+            >Реквизиты покупателя
+        </h2>
 
         <dl class="payer__details">
             <div class="payer__field">
@@ -47,66 +63,41 @@ defineProps({
 
 <style scoped>
 .payer {
-    margin-top: 24px;
-    padding: 26px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
+    margin-top: 20px;
+    scroll-margin: 20px;
 }
-
-.payer h2 {
-    margin: 0 0 22px;
-    font-size: 19px;
-    font-weight: 600;
-}
-
 .payer__details {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1.5fr 1.5fr;
+    grid-template-columns: 1.6fr 1fr 1fr 1.5fr 1.5fr;
     gap: 20px;
-    margin: 0;
+    margin-top: 20px;
 }
-
-.payer__field {
-    min-width: 0;
-}
-
-.payer__field dt {
-    margin-bottom: 7px;
+dt {
     font-size: 13px;
-    color: #64748b;
+    color: var(--muted);
+    margin-bottom: 6px;
 }
-
-.payer__field dd {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 500;
-    color: #1e293b;
+dd {
+    font-weight: 550;
     overflow-wrap: anywhere;
 }
-
-.payer__field a {
-    color: #08775e;
-    text-decoration: none;
-}
-
-.payer__field a:hover {
+a {
+    color: var(--accent);
     text-decoration: underline;
+    text-underline-offset: 3px;
 }
-
-@media (max-width: 1000px) {
+@media (max-width: 1040px) {
     .payer__details {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: 1fr 1fr;
     }
 }
-
-@media (max-width: 600px) {
-    .payer {
-        padding: 18px;
-    }
-
+@media (max-width: 560px) {
     .payer__details {
         grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .payer {
+        margin-top: 14px;
     }
 }
 </style>

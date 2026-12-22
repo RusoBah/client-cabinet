@@ -18,9 +18,7 @@ const props = defineProps({
 });
 /*Метод findIndex() возвращает индекс найденного элемента массива.  */
 const currentIndex = computed(() => {
-    return ORDER_STATUSES.findIndex(
-        item => item.code === props.status
-    );
+    return ORDER_STATUSES.findIndex((item) => item.code === props.status);
 });
 
 const currentStage = computed(() => {
@@ -43,7 +41,21 @@ function getStepClass(index) {
 <template>
     <section class="order-status" aria-live="polite">
         <div class="order-status__header">
-            <h2>Обработка заявки</h2>
+            <h2>
+                <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M4 5h16v16H4z M9 5V2h6v3 M8 13l3 3 5-6" /></svg
+                >Обработка заявки
+            </h2>
 
             <span class="status-badge">
                 {{ currentStage?.badge ?? 'Уточняется' }}
@@ -59,9 +71,7 @@ function getStepClass(index) {
                 :aria-current="index === currentIndex ? 'step' : undefined"
             >
                 <div class="step__circle">
-                    <span v-if="index < currentIndex">
-                        ✓
-                    </span>
+                    <span v-if="index < currentIndex"> ✓ </span>
 
                     <span v-else>
                         {{ index + 1 }}
@@ -75,10 +85,7 @@ function getStepClass(index) {
         </ol>
 
         <div class="status-info">
-            <h3>
-                Подобрано {{ processedCount }}
-                из {{ totalCount }} позиций
-            </h3>
+            <h3>Подобрано {{ processedCount }} из {{ totalCount }} позиций</h3>
 
             <p>{{ currentStage?.description }}</p>
 
@@ -94,184 +101,106 @@ function getStepClass(index) {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 26px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    min-width: 0;
 }
-
-.order-status__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
-
-.order-status__header h2 {
-    margin: 0;
-    font-size: 19px;
-    font-weight: 600;
-}
-
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 6px 12px;
-    border-radius: 20px;
-    background: #e2f7ed;
-    color: #08775e;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.status-badge::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-}
-
 .steps {
     display: flex;
-    list-style: none;
-    margin: 36px 0;
+    margin: 30px -12px;
     padding: 0;
+    list-style: none;
 }
-
 .step {
     position: relative;
     flex: 1;
     text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 550;
 }
-
-.step:not(:first-child)::before {
+.step + .step::before {
     content: '';
     position: absolute;
-    top: 18px;
+    top: 17px;
     left: -50%;
     width: 100%;
     height: 2px;
-    background: #e2e8f0;
+    background: var(--line);
 }
-
-.step.step--completed::before,
-.step.step--active::before {
-    background: #0c9475;
-}
-
 .step__circle {
     position: relative;
     z-index: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 38px;
-    height: 38px;
+    display: grid;
+    place-items: center;
     margin: 0 auto 12px;
-    border: 2px solid #dce3eb;
-    border-radius: 50%;
-    background: #ffffff;
-    color: #64748b;
-    font-weight: 600;
-    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    background: white;
+    border: 2px solid var(--line);
     outline: 5px solid white;
+    border-radius: 50%;
 }
-
-.step--completed .step__circle,
-.step--active .step__circle {
-    background: #08775e;
-    border-color: #08775e;
-    color: #ffffff;
+.step--completed,
+.step--active {
+    color: var(--accent);
 }
-
-.step--active .step__circle {
-    outline: 6px solid #d8f4eb;
-}
-
-.step__title {
-    display: block;
-    padding: 0 4px;
-    color: #64748b;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.step--active .step__title,
-.step--completed .step__title {
-    color: #08775e;
-}
-
-.step--active .step__title {
+.step--active {
     font-weight: 700;
 }
-
+.step--completed .step__circle,
+.step--active .step__circle,
+.step.step--completed::before,
+.step.step--active::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+.step--active .step__circle {
+    outline-color: #cdf1e5;
+}
 .status-info {
-    padding: 18px;
-    background: #edf9f5;
-    border-radius: 12px;
-}
-
-.status-info h3 {
-    margin: 0 0 8px;
-    font-size: 15px;
-    font-weight: 600;
-    color: #075e49;
-}
-
-.status-info p {
-    margin: 0;
+    background: #edf8f5;
+    border-radius: 10px;
+    padding: 16px 18px;
     font-size: 14px;
-    line-height: 1.6;
-    color: #475569;
+    color: #42586a;
 }
-
-.status-info .status-info__action {
-    margin-top: 6px;
-    font-weight: 500;
+.status-info h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #09644f;
+    font-size: 15px;
+    font-weight: 650;
+    margin-bottom: 5px;
 }
-
-@media (max-width: 600px) {
-    .order-status {
-        padding: 18px;
-    }
-
-    .order-status__header h2 {
-        font-size: 17px;
-    }
-
+.status-info__action {
+    margin-top: 4px;
+}
+@media (max-width: 620px) {
     .steps {
         flex-direction: column;
-        gap: 18px;
-        margin: 24px 0;
+        gap: 17px;
+        margin: 22px 0;
     }
-
     .step {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 13px;
         text-align: left;
     }
-
     .step__circle {
-        width: 32px;
-        height: 32px;
         margin: 0;
-        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        outline-width: 3px;
     }
-
-    .step:not(:first-child)::before {
-        top: -20px;
-        left: 15px;
+    .step + .step::before {
+        top: -18px;
+        left: 14px;
         width: 2px;
-        height: 22px;
+        height: 20px;
     }
-
-    .step__title {
-        font-size: 14px;
+    .status-info {
+        padding: 13px;
     }
 }
 </style>

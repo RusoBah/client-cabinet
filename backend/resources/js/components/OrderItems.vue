@@ -24,21 +24,15 @@ const props = defineProps({
 const activeFilter = ref('all');
 
 const matchedCount = computed(() => {
-    return props.items.filter(
-        item => item.status === 'matched'
-    ).length;
+    return props.items.filter((item) => item.status === 'matched').length;
 });
 
 const pendingCount = computed(() => {
-    return props.items.filter(
-        item => item.status === 'pending'
-    ).length;
+    return props.items.filter((item) => item.status === 'pending').length;
 });
 
 const unavailableCount = computed(() => {
-    return props.items.filter(
-        item => item.status === 'unavailable'
-    ).length;
+    return props.items.filter((item) => item.status === 'unavailable').length;
 });
 
 const filters = computed(() => {
@@ -58,9 +52,7 @@ const filters = computed(() => {
     if (pendingCount.value > 0) {
         result.push({
             value: 'pending',
-            label: props.status === 'received'
-                ? 'Приняты'
-                : 'В подборе',
+            label: props.status === 'received' ? 'Приняты' : 'В подборе',
             count: pendingCount.value,
         });
     }
@@ -81,16 +73,30 @@ const filteredItems = computed(() => {
         return props.items;
     }
 
-    return props.items.filter(
-        item => item.status === activeFilter.value
-    );
+    return props.items.filter((item) => item.status === activeFilter.value);
 });
 </script>
 
 <template>
     <section class="order-items">
         <div class="order-items__header">
-            <h2>Товары в заявке</h2>
+            <h2>
+                <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path
+                        d="M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M8 5l9 5"
+                    /></svg
+                >Товары в заявке
+            </h2>
 
             <div class="order-items__filters">
                 <button
@@ -99,7 +105,7 @@ const filteredItems = computed(() => {
                     type="button"
                     class="filter-button"
                     :class="{
-                        'filter-button--active': activeFilter === filter.value
+                        'filter-button--active': activeFilter === filter.value,
                     }"
                     :aria-pressed="activeFilter === filter.value"
                     @click="activeFilter = filter.value"
@@ -128,10 +134,7 @@ const filteredItems = computed(() => {
                 </thead>
 
                 <tbody>
-                    <tr
-                        v-for="item in filteredItems"
-                        :key="item.position"
-                    >
+                    <tr v-for="item in filteredItems" :key="item.position">
                         <td data-label="Позиция">
                             {{ item.position }}
                         </td>
@@ -161,10 +164,7 @@ const filteredItems = computed(() => {
                                 Нет предложения
                             </span>
 
-                            <span
-                                v-else
-                                class="status-pending"
-                            >
+                            <span v-else class="status-pending">
                                 {{
                                     status === 'received'
                                         ? 'Принято'
@@ -181,10 +181,7 @@ const filteredItems = computed(() => {
                             {{ formatMoney(item.unitPriceKopecks, currency) }}
                         </td>
 
-                        <td
-                            data-label="Сумма"
-                            class="item-total"
-                        >
+                        <td data-label="Сумма" class="item-total">
                             {{ formatMoney(item.lineTotalKopecks, currency) }}
                         </td>
 
@@ -195,10 +192,7 @@ const filteredItems = computed(() => {
                 </tbody>
             </table>
 
-            <p
-                v-if="filteredItems.length === 0"
-                class="order-items__empty"
-            >
+            <p v-if="filteredItems.length === 0" class="order-items__empty">
                 В этой группе пока нет товаров.
             </p>
         </div>
@@ -206,29 +200,19 @@ const filteredItems = computed(() => {
         <div class="order-items__footer">
             <div>
                 <p class="order-items__summary">
-                    Подобрано {{ matchedCount }}
-                    из {{ items.length }} позиций
+                    Подобрано {{ matchedCount }} из {{ items.length }} позиций
                 </p>
 
-                <p
-                    v-if="totalKopecks === null"
-                    class="order-items__notice"
-                >
+                <p v-if="totalKopecks === null" class="order-items__notice">
                     Стоимость появится после подбора товаров.
                 </p>
 
-                <p
-                    v-else-if="pendingCount > 0"
-                    class="order-items__notice"
-                >
-                    В итог включены только оценённые позиции.
-                    После завершения подбора сумма может измениться.
+                <p v-else-if="pendingCount > 0" class="order-items__notice">
+                    В итог включены только оценённые позиции. После завершения
+                    подбора сумма может измениться.
                 </p>
 
-                <p
-                    v-else-if="unavailableCount > 0"
-                    class="order-items__notice"
-                >
+                <p v-else-if="unavailableCount > 0" class="order-items__notice">
                     Позиции без предложения исключены из итоговой суммы.
                 </p>
             </div>
@@ -251,273 +235,201 @@ const filteredItems = computed(() => {
 </template>
 
 <style scoped>
-.status-unavailable {
-    display: inline-block;
-    padding: 6px 12px;
-    background: #f1f5f9;
-    color: #475569;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 500;
-}
-
 .order-items {
-    background: #ffffff;
-    border: 1px solid #e3e8ef;
-    border-radius: 14px;
+    margin-top: 20px;
     overflow: hidden;
-    margin-top: 24px;
 }
-
-.order-items__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 24px;
+.order-items__header,
+.order-items__footer {
+    padding: 20px var(--pad);
 }
-
-.order-items__header h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-    color: #1e293b;
-}
-
-.order-items__filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 4px;
-    background: #f1f5f9;
-    border-radius: 10px;
-}
-
+.order-items__filters,
 .filter-button {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    border: none;
+}
+.order-items__filters {
+    gap: 3px;
+    padding: 4px;
+    border-radius: 10px;
+    background: #f1f4f8;
+    flex-wrap: wrap;
+}
+.filter-button {
+    gap: 7px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
     border-radius: 7px;
-    background: transparent;
-    color: #64748b;
-    font-size: 14px;
+    color: var(--muted);
     cursor: pointer;
-    transition: background-color 0.2s, color 0.2s;
 }
-
 .filter-button:hover {
-    color: #08775e;
+    color: var(--ink);
 }
-
 .filter-button--active {
-    background: #ffffff;
-    color: #08775e;
-    box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
+    background: white;
+    color: var(--accent);
+    box-shadow: 0 1px 4px #1c30431c;
 }
-
-.filter-button:focus-visible {
-    outline: 2px solid #08775e;
-    outline-offset: 2px;
-}
-
 .filter-count {
     font-size: 12px;
-    font-weight: 600;
 }
-
-.order-items__table {
-    overflow-x: auto;
-}
-
 table {
     width: 100%;
     border-collapse: collapse;
-}
-
-th {
-    background: #f8fafc;
-    color: #64748b;
-    font-size: 13px;
-    font-weight: 500;
     text-align: left;
 }
-
 th,
 td {
-    padding: 18px 16px;
-    border-top: 1px solid #e3e8ef;
-    vertical-align: middle;
+    border-top: 1px solid var(--line);
+    padding: 17px 10px;
 }
-
-td {
-    color: #334155;
-    font-size: 14px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
+th {
+    padding-block: 12px;
+    background: #f8f9fc;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
 }
-
-tbody tr:hover {
-    background: #f8fafc;
+td:first-child,
+th:first-child {
+    padding-left: var(--pad);
+    color: var(--muted);
 }
-
-th:nth-child(2) {
+td:last-child,
+th:last-child {
+    padding-right: var(--pad);
+    color: var(--muted);
+    width: 17%;
+}
+td:nth-child(2) {
     width: 22%;
 }
-
-th:nth-child(3) {
+td:nth-child(3) {
     width: 27%;
 }
-
-th:nth-child(4),
-th:nth-child(5),
-th:nth-child(6),
-td:nth-child(4),
-td:nth-child(5),
-td:nth-child(6) {
+:is(td, th):nth-child(n + 4):not(:last-child) {
     text-align: right;
-    white-space: nowrap;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
-
 .supplier-name {
-    margin: 0;
-    font-weight: 500;
-    color: #1e293b;
+    font-weight: 550;
 }
-
 .supplier-sku {
     display: block;
-    margin-top: 6px;
-    color: #64748b;
+    color: var(--muted);
     font-size: 12px;
+    margin-top: 5px;
 }
-
-.status-pending {
-    display: inline-block;
-    padding: 6px 12px;
-    background: #fff3dc;
-    color: #925b00;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 500;
-}
-
-.item-total {
-    font-weight: 600;
-    color: #1e293b;
-}
-
-.order-items__footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    padding: 24px;
-    border-top: 1px solid #e3e8ef;
-}
-
+.item-total,
 .order-items__summary {
-    margin: 0;
-    font-weight: 600;
-    color: #1e293b;
+    font-weight: 650;
 }
-
-.order-items__notice {
-    margin: 6px 0 0;
-    color: #64748b;
+tbody tr:hover {
+    background: #f8fbfd;
+}
+.order-items__footer {
+    border-top: 1px solid var(--line);
+    background: #fafbfd;
+}
+.order-items__notice,
+.order-items__total span,
+.order-items__empty {
     font-size: 13px;
+    color: var(--muted);
 }
-
+.order-items__empty {
+    padding: 24px;
+    text-align: center;
+}
 .order-items__total {
     display: flex;
     flex-direction: column;
     text-align: right;
     white-space: nowrap;
 }
-
-.order-items__total span {
-    font-size: 13px;
-    color: #64748b;
-}
-
 .order-items__total strong {
-    font-size: 26px;
-    color: #1e293b;
-    font-weight: 700;
+    font-size: 25px;
+    letter-spacing: -0.6px;
 }
-
-.order-items__empty {
-    padding: 32px;
-    text-align: center;
-    color: #64748b;
-}
-
-@media (max-width: 900px) {
-    .order-items__header,
-    .order-items__footer {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 16px;
+@media (max-width: 980px) {
+    .order-items {
+        margin-top: 14px;
     }
-
-    .order-items__filters {
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .filter-button {
-        padding: 8px;
-        font-size: 13px;
-    }
-
-    .order-items__total {
-        text-align: left;
-    }
-
     table,
     tbody {
         display: block;
     }
-
     thead {
-        display: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
     }
-
     tbody tr {
-        display: block;
-        padding: 16px;
-        border-top: 1px solid #e3e8ef;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        border-top: 1px solid var(--line);
+        padding: var(--pad);
     }
-
-    tbody td {
-        display: flex;
-        justify-content: space-between;
-        gap: 16px;
-        border: none;
-        padding: 8px 0;
-        text-align: right;
-    }
-
-    tbody td::before {
-        content: attr(data-label);
-        flex-shrink: 0;
-        color: #64748b;
-        font-size: 13px;
-        font-weight: 400;
-    }
-
-    tbody td:nth-child(2),
-    tbody td:nth-child(3) {
+    tbody tr td:nth-child(n) {
         display: block;
         text-align: left;
+        width: auto;
+        padding: 0;
+        border: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
-
-    tbody td:nth-child(2)::before,
-    tbody td:nth-child(3)::before {
+    td::before {
         display: block;
-        margin-bottom: 5px;
+        content: attr(data-label);
+        font-size: 12px;
+        font-weight: 450;
+        color: var(--muted);
+        margin-bottom: 3px;
+    }
+    td:first-child,
+    td:nth-child(2),
+    td:nth-child(3),
+    td:last-child {
+        grid-column: 1/-1;
+    }
+    td:first-child {
+        display: flex !important;
+        gap: 5px;
+        align-items: baseline;
+    }
+    td:nth-child(3) {
+        background: #f5f8fa;
+        border-radius: 8px;
+        padding: 12px !important;
+    }
+}
+@media (max-width: 720px) {
+    .order-items__header,
+    .order-items__footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filter-button {
+        padding: 9px 7px;
+    }
+    .order-items__total {
+        text-align: left;
+    }
+}
+@media (max-width: 400px) {
+    tbody tr {
+        grid-template-columns: 1fr 1fr;
+    }
+    td:nth-child(4) {
+        grid-column: 1/-1;
     }
 }
 </style>
