@@ -1,6 +1,0 @@
-node_modules/
-dist/
-vendor/
-.env
-bootstrap/cache/*.php
-storage/
