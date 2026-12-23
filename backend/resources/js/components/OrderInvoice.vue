@@ -77,6 +77,7 @@ const paymentLabel = computed(() => {
             <a
                 v-if="invoice.downloadUrl"
                 :href="invoice.downloadUrl"
+                :download="invoice.number + '.pdf'"
                 class="invoice__download"
             >
                 <svg

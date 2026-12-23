@@ -29,9 +29,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('orders', function (Blueprint $table) {
-            $table->renameColumn('number', 'numbers');
-            $table->renameColumn('currency', 'currnecy');
-        });
+        // Исходная миграция уже создаёт number и currency.
     }
 };
