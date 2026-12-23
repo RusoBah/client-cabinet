@@ -20,7 +20,8 @@ async function loadOrder() {
     error.value = '';
 
     try {
-        const response = await fetch('/api/orders/853933', {
+        const url = document.querySelector('#app').dataset.orderUrl || '/api/orders/853933';
+        const response = await fetch(url, {
             headers: {
                 Accept: 'application/json',
             },
