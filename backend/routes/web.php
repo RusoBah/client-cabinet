@@ -4,9 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\OrderController;
 
 
-Route::get('/', function () {
-    return view('welcome');
-});
-Route::view('/cabinet', 'cabinet');
+Route::view('/', 'cabinet')->name('cabinet');
 
-Route::get('/orders/{order:number}', [OrderController::class, 'show']);
+Route::redirect('/cabinet', '/');
+
