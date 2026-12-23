@@ -1,0 +1,36 @@
+# Git
+.git
+.github
+
+# IDE
+.idea
+.vscode
+
+# Переменные окружения
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Зависимости
+backend/vendor
+backend/node_modules
+
+# Собранный frontend
+backend/public/build
+backend/public/hot
+
+# Временные файлы Laravel
+backend/storage/logs
+backend/storage/framework/cache
+backend/storage/framework/sessions
+backend/storage/framework/views
+backend/bootstrap/cache/*.php
+
+# Тестовые кеши
+backend/.phpunit.cache
+backend/.phpunit.result.cache
+
+# Системные файлы
+.DS_Store
+Thumbs.db

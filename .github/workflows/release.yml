@@ -1,0 +1,59 @@
+name: Test and publish
+on:
+  push:
+    branches: [demo, main, feature/deployment]
+  pull_request:
+    branches: [demo, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install Laravel and prepare MySQL
+        run: |
+          cp backend/.env.example backend/.env
+          docker compose build app
+          docker compose up -d --wait db
+          docker compose run --rm --no-deps app composer install --prefer-dist --no-interaction
+          docker compose run --rm --no-deps app php artisan key:generate
+          docker compose run --rm --no-deps app php artisan migrate --seed
+      - name: Build Vue
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+      - name: Run tests and verify HTTP responses
+        run: |
+          docker compose up -d app
+          docker compose exec -T app php artisan test
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8081/up
+          node scripts/export-demo.mjs
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

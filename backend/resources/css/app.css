@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import './cabinet.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+body {
+    margin: 0;
+    background-color: #f4f6f9;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
